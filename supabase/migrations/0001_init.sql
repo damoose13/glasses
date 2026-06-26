@@ -31,7 +31,11 @@ create table programs (
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
   schedule jsonb not null default '{}',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- One program per (user, name): lets get-or-create upsert idempotently and stops
+  -- concurrent first-runs creating duplicate default programs. Still allows a user
+  -- to own several differently-named programs later.
+  unique (user_id, name)
 );
 
 -- PROGRAM DAYS
@@ -39,7 +43,10 @@ create table program_days (
   id uuid primary key default gen_random_uuid(),
   program_id uuid not null references programs(id) on delete cascade,
   day_index int not null,
-  prescriptions jsonb not null default '[]'
+  prescriptions jsonb not null default '[]',
+  -- One row per day in a program: makes the day-seed upsert idempotent and keeps the
+  -- rotation honest (no duplicate day_index inflating the day count).
+  unique (program_id, day_index)
 );
 
 -- WORKOUTS

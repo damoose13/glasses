@@ -4,7 +4,14 @@
 // applied; for now these hand-written types document the spine.
 
 export type WeightRule =
-  | { type: 'linear'; increment: number; unit: 'lb' | 'kg'; condition: 'all_target_reps_hit' }
+  | {
+      type: 'linear';
+      /** First-session weight, used before any history exists (see DATA_MODEL.md). */
+      start: number;
+      increment: number;
+      unit: 'lb' | 'kg';
+      condition: 'all_target_reps_hit';
+    }
   | { type: 'fixed'; weight: number };
 
 export type Prescription = {

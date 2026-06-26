@@ -70,7 +70,8 @@ create table programs (
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
   schedule jsonb not null default '{}',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (user_id, name)  -- one program per (user, name); enables idempotent get-or-create
 );
 
 -- PROGRAM DAYS
@@ -78,7 +79,8 @@ create table program_days (
   id uuid primary key default gen_random_uuid(),
   program_id uuid not null references programs(id) on delete cascade,
   day_index int not null,
-  prescriptions jsonb not null default '[]'
+  prescriptions jsonb not null default '[]',
+  unique (program_id, day_index)  -- one row per day; keeps the rotation count honest
 );
 
 -- WORKOUTS
@@ -136,12 +138,15 @@ create policy "read exercises" on exercises for select using (auth.role() = 'aut
 Each prescription carries a `weight_rule` describing how to set next session's weight from
 last session's actuals. Phase 0 keeps this rules-based and simple, e.g.:
 
-- `{ "type": "linear", "increment": 5, "unit": "lb", "condition": "all_target_reps_hit" }`
-  → add 5 lb when the lifter hit all target reps last time; otherwise repeat the weight.
+- `{ "type": "linear", "start": 95, "increment": 5, "unit": "lb", "condition": "all_target_reps_hit" }`
+  → first session prescribes `start`; thereafter add 5 lb when the lifter hit all target
+  reps last time, otherwise repeat the weight. (`start` is the first-session weight used
+  before any history exists.)
 - `{ "type": "fixed", "weight": 135 }` → always prescribe 135.
 
 The engine in `/lib/engine` reads the most recent completed `sets` for that exercise and
-applies the rule to produce `prescribed_weight` / `prescribed_reps` for today. Keep it
+applies the rule to produce `prescribed_weight` / `prescribed_reps` for today. With no
+history yet (Phase 0, step 2), it falls back to the rule's `start`/`weight`. Keep it
 deterministic and rules-based — no ML, no LLM (see CLAUDE.md).
 
 ## On workout completion

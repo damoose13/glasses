@@ -37,8 +37,9 @@ If a requested change touches anything on this list, **STOP and ask** before pro
 ## Stack
 - **React Native + Expo, TypeScript.** Develop on Windows; test on a phone via the Expo
   Go app; build iOS later via EAS cloud build (no Mac required).
-- **Supabase**: Postgres (data), Auth (email magic link), Row-Level Security ON for
-  every table from day one.
+- **Supabase**: Postgres (data), Auth (passwordless email one-time codes — OTP;
+  magic-link deep links deferred, see Conventions), Row-Level Security ON for every
+  table from day one.
 - **expo-speech** for text-to-speech set cues (output only).
 - Server state via **React Query**; light local state via Zustand or context. **No Redux.**
 
@@ -52,8 +53,8 @@ one. Keep the event system minimal — do not over-design it yet.
 ## Commands
 - `npm install`      — install dependencies
 - `npx expo start`   — start dev server (scan the QR code with Expo Go)
-- `npm run lint`     — ESLint
-- `npm test`         — run tests
+- `npm run lint`     — lint (expo lint)
+- `npm run typecheck` — `tsc --noEmit` (tests/jest deferred — see Conventions > Testing)
 - DB schema / migrations live in `/supabase`
 
 ## Conventions
@@ -64,6 +65,12 @@ one. Keep the event system minimal — do not over-design it yet.
 - Every table has RLS policies: a user can read and write only their own rows.
 - Conventional commits, imperative mood.
 - Plan before non-trivial edits; ship one working vertical slice at a time.
+- **Auth:** Phase 0 uses email one-time codes (OTP via `signInWithOtp`/`verifyOtp`),
+  NOT magic-link deep links — magic-link deep linking is unreliable in Expo Go. Same
+  passwordless flow; swap to deep links in a later phase. Don't relitigate this.
+- **Testing:** `npm test`/jest is deferred until `jest-expo` supports jest 30 (this
+  machine's Node 26 breaks jest 29). Keep logic in pure functions under `/lib` so it
+  stays unit-testable when the runner returns.
 
 ## Build phases (CURRENT: Phase 0 — stay here until told otherwise)
 Full detail in **ROADMAP.md**.
