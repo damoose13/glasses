@@ -55,7 +55,7 @@ export default function SignInScreen() {
 
   async function handleVerify() {
     if (!isValidOtp(code)) {
-      setError('Enter the 6-digit code from your email.');
+      setError('Enter the code from your email.');
       return;
     }
     setError(null);
@@ -90,7 +90,7 @@ export default function SignInScreen() {
               <ThemedText type="default" themeColor="textSecondary">
                 {step === 'email'
                   ? 'Sign in with your email — we’ll send a one-time code.'
-                  : `Enter the 6-digit code sent to ${email}.`}
+                  : `Enter the code sent to ${email}.`}
               </ThemedText>
             </View>
 
@@ -112,11 +112,11 @@ export default function SignInScreen() {
             ) : (
               <TextInput
                 style={inputStyle}
-                placeholder="123456"
+                placeholder="Code from your email"
                 placeholderTextColor={theme.textSecondary}
                 keyboardType="number-pad"
                 inputMode="numeric"
-                maxLength={6}
+                maxLength={10}
                 value={code}
                 editable={!loading}
                 onChangeText={setCode}
